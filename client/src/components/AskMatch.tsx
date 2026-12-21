@@ -118,7 +118,7 @@ export default function AskMatch({ matchId, token }: Props) {
           <button
             key={suggestion}
             type="button"
-            className="pill"
+            className="suggestion"
             onClick={() => {
               setQuestion(suggestion);
               void ask(suggestion);

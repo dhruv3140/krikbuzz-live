@@ -105,7 +105,8 @@ export async function llmText(
 
 const COMMENTARY_SYSTEM =
   'You are a cricket commentator on a live text feed. Write exactly one sentence, at most 18 words. ' +
-  'Use only the numbers in the facts you are given. No emojis, no hashtags, no quotes.';
+  'Use only the numbers in the facts you are given. No emojis, no hashtags, no quotes. ' +
+  'The batter faces the bowler: the batter scores the runs, the bowler delivers the ball. Never swap them.';
 
 export function templateCommentary(ball: BallEvent): string {
   if (ball.wicket) {
@@ -122,7 +123,8 @@ export function templateCommentary(ball: BallEvent): string {
 
 export async function generateCommentary(ball: BallEvent): Promise<string> {
   const facts =
-    `Ball ${ball.over}.${ball.ballInOver}, innings ${ball.inningsOf}. ${ball.bowler} to ${ball.batter}. ` +
+    `Ball ${ball.over}.${ball.ballInOver}, innings ${ball.inningsOf}. ` +
+    `Batter: ${ball.batter}. Bowler: ${ball.bowler}. ` +
     `Runs: ${ball.runs} (${ball.batRuns} off the bat${ball.extras ? `, ${ball.extras} ${ball.extraType}` : ''}). ` +
     `${ball.wicket ? `Wicket, ${ball.wicketType}.` : 'No wicket.'} ` +
     `Score ${ball.score.runs}/${ball.score.wickets} after ${ball.score.overs} overs.`;
