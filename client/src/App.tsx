@@ -255,6 +255,22 @@ export default function App() {
           </div>
         ) : match ? (
           <div className="layout">
+            <nav className="tabs" role="tablist" aria-label="Match sections">
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${item.id}`}
+                  aria-selected={tab === item.id}
+                  aria-controls={`panel-${item.id}`}
+                  className={`tabs__tab tabs__tab--${item.id} ${tab === item.id ? 'tabs__tab--active' : ''}`}
+                  onClick={() => setTab(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
             <div className="layout__main">
               <Scoreboard match={match} scorecard={scorecard} />
               <div id="panel-live" role="tabpanel" aria-labelledby="tab-live" className={`panel panel--live ${tab === 'live' ? 'panel--active' : ''}`}>
@@ -263,22 +279,6 @@ export default function App() {
             </div>
 
             <div className="layout__side">
-              <nav className="tabs" role="tablist" aria-label="Match sections">
-                {TABS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    id={`tab-${item.id}`}
-                    aria-selected={tab === item.id}
-                    aria-controls={`panel-${item.id}`}
-                    className={`tabs__tab tabs__tab--${item.id} ${tab === item.id ? 'tabs__tab--active' : ''}`}
-                    onClick={() => setTab(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </nav>
 
               <div id="panel-predict" role="tabpanel" aria-labelledby="tab-predict" className={`panel ${tab === 'predict' ? 'panel--active' : ''}`}>
                 <Predict match={match} token={session?.token ?? null} onRequireAuth={() => setShowAuth(true)} />
