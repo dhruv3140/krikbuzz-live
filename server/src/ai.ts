@@ -43,6 +43,8 @@ async function groq(system: string, user: string, model: string, maxTokens: numb
       model,
       max_tokens: maxTokens,
       temperature: 0.6,
+      // gpt-oss models spend tokens on reasoning first; low effort keeps them fast on a 3s ball clock.
+      ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}),
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },
@@ -126,7 +128,7 @@ export async function generateCommentary(ball: BallEvent): Promise<string> {
     `Score ${ball.score.runs}/${ball.score.wickets} after ${ball.score.overs} overs.`;
   const llm = await llmText(COMMENTARY_SYSTEM, facts, {
     model: config.llm.commentaryModel,
-    maxTokens: 60,
+    maxTokens: 300,
     timeoutMs: 3000,
   });
   if (llm && llm.length <= 160 && isGrounded(llm, facts)) return llm;
@@ -141,7 +143,7 @@ export async function moderateMessage(text: string): Promise<{ blocked: boolean;
   if (quickBlock(text)) return { blocked: true, reason: 'abusive or spam content' };
   const verdict = await llmText(MODERATION_SYSTEM, text, {
     model: config.llm.moderationModel,
-    maxTokens: 4,
+    maxTokens: 60,
     timeoutMs: 2500,
   });
   if (verdict && /\bABUSE\b/i.test(verdict)) return { blocked: true, reason: 'abusive or spam content' };
@@ -217,7 +219,7 @@ export async function answerQuestion(
 ): Promise<{ answer: string; source: 'llm' | 'rules' }> {
   const llm = await llmText(ASK_SYSTEM, `${facts.text}\n\nQUESTION: ${question}`, {
     model: config.llm.askModel,
-    maxTokens: 120,
+    maxTokens: 500,
     timeoutMs: 5000,
   });
   if (llm && !llm.toLowerCase().startsWith('i can only answer') && isGrounded(llm, facts.text)) {
