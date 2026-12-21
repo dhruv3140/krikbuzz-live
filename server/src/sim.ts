@@ -48,6 +48,14 @@ async function tick(): Promise<void> {
     if (state.status !== 'live') return;
     const events = await appendDelivery(DEMO_MATCH_ID, randomOutcome());
     await publish(events);
+    // Start the next match straight away so the demo is never left in a finished state
+    // where predictions are closed for more than a moment.
+    if (events.some((event) => event.type === 'state' && event.reason === 'result')) {
+      const fresh = await resetMatch(DEMO_MATCH_ID);
+      if (fresh) {
+        broadcast(DEMO_MATCH_ID, { type: 'state', reason: 'new_match', matchId: DEMO_MATCH_ID, state: fresh });
+      }
+    }
   } catch (err) {
     console.error('[sim]', (err as Error).message);
   } finally {
