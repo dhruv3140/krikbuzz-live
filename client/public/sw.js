@@ -1,5 +1,5 @@
 // Krikbuzz service worker: keeps the shell and the last scorecard available offline.
-const CACHE = 'krikbuzz-v1';
+const CACHE = 'krikbuzz-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -33,7 +33,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell: cache first, then network.
+  // Page loads: network first, so a new deploy is picked up immediately; cache only as an offline fallback.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put('/index.html', copy));
+          return response;
+        })
+        .catch(() => caches.match('/index.html')),
+    );
+    return;
+  }
+
+  // Hashed assets: cache first, then network.
   event.respondWith(
     caches.match(request).then((cached) => cached ?? fetch(request).then((response) => {
       const copy = response.clone();
