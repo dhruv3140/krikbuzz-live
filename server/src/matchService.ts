@@ -243,7 +243,9 @@ async function doAppendDelivery(matchId: string, outcome: DeliveryOutcome): Prom
     const battingSquad = squadFor(match.batting_team);
     const bowlingSquad = squadFor(match.bowling_team);
     const batter = battingSquad[match.striker_index % battingSquad.length];
-    const bowler = bowlingSquad[match.bowler_index % bowlingSquad.length];
+    // Bowlers come from the back half of the squad (positions 6-11), never the opening batters.
+    const attack = bowlingSquad.slice(-5);
+    const bowler = attack[match.bowler_index % attack.length];
 
     const next = applyBall(
       {
@@ -290,7 +292,7 @@ async function doAppendDelivery(matchId: string, outcome: DeliveryOutcome): Prom
       const tmp = striker;
       striker = nonStriker;
       nonStriker = tmp;
-      bowlerIndex = (bowlerIndex + 1) % bowlingSquad.length;
+      bowlerIndex = (bowlerIndex + 1) % 5;
     }
 
     await client.query(
