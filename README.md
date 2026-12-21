@@ -51,10 +51,13 @@ Created automatically at boot (override with env vars):
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin (can call `/simulate`) | `admin@krikbuzz.dev` | `AdminPass123!` |
-| Fan | `fan@krikbuzz.dev` | `FanPass123!` |
+| Fan (predictions, chat, leaderboard) | `fan@krikbuzz.dev` | `FanPass123!` |
 
-Fans can also sign up in the app.
+Anyone can create their own fan account in the app.
+
+The admin account (the only role allowed to call `/simulate`) is seeded from `ADMIN_EMAIL` and
+`ADMIN_PASSWORD`, which are set as environment variables on the host and are deliberately not
+published in this repository.
 
 ## Required contract
 

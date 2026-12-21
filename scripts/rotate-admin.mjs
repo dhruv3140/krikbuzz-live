@@ -1,0 +1,10 @@
+import bcrypt from 'bcryptjs';
+import pg from 'pg';
+const password = process.env.NEW_ADMIN_PASSWORD;
+if (!password) throw new Error('NEW_ADMIN_PASSWORD required');
+const hash = await bcrypt.hash(password, 10);
+const c = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+await c.connect();
+const r = await c.query("UPDATE users SET password_hash = $1 WHERE email = 'admin@krikbuzz.dev'", [hash]);
+console.log('admin rows updated:', r.rowCount);
+await c.end();
