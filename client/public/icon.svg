@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Krikbuzz">
+  <rect width="192" height="192" rx="40" fill="#0b1220"/>
+  <circle cx="96" cy="96" r="54" fill="none" stroke="#22d3a5" stroke-width="10"/>
+  <path d="M74 60v72M74 96l34-36M74 96l34 36" stroke="#f5f7fa" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="130" cy="60" r="8" fill="#f6c453"/>
+</svg>
