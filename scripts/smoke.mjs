@@ -97,7 +97,8 @@ check('balls sequenced ascending', seqs.every((s, i) => i === 0 || s > seqs[i - 
 const latest = seqs[seqs.length - 1] ?? 0;
 
 const recent = await json(`/api/matches/demo/balls?since=${latest}`);
-check('balls since=latest empty', recent.status === 200 && recent.body.balls.length === 0);
+// A ball may land between the two calls, so anything returned must simply be newer than `latest`.
+check('balls since=latest returns only newer balls', recent.status === 200 && recent.body.balls.every((ball) => ball.seq > latest));
 
 // Reconnect replay: exactly the balls after `since`, in order, then live.
 const sincePoint = Math.max(0, latest - 3);
