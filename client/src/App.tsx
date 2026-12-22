@@ -156,7 +156,7 @@ export default function App() {
       try {
         const [stateRes, ballsRes, chatRes, boardRes] = await Promise.all([
           api<{ match: MatchState; scorecard: Scorecard }>(`/api/matches/${MATCH_ID}`),
-          api<{ balls: Ball[] }>(`/api/matches/${MATCH_ID}/balls?since=0&limit=60`),
+          api<{ balls: Ball[] }>(`/api/matches/${MATCH_ID}/balls?tail=60`),
           api<{ messages: ChatMessage[] }>(`/api/matches/${MATCH_ID}/chat?limit=50`),
           api<{ leaderboard: LeaderboardRow[] }>(`/api/matches/${MATCH_ID}/leaderboard`),
         ]);

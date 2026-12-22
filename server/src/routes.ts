@@ -10,6 +10,7 @@ import {
   getBalls,
   getLeaderboard,
   getMatchRow,
+  getRecentBalls,
   getScorecard,
   getState,
   toBallEvent,
@@ -98,6 +99,13 @@ router.get('/api/matches/:id/balls', async (req: Request, res: Response) => {
   const since = Number(req.query.since ?? 0);
   const limit = Math.min(1000, Math.max(1, Number(req.query.limit ?? 200)));
   if (!Number.isFinite(since) || since < 0) return badRequest(res, 'since must be a non-negative number.');
+  // ?tail=N is the first paint: the most recent N balls, still oldest-first.
+  if (req.query.tail !== undefined) {
+    const tail = Math.min(1000, Math.max(1, Number(req.query.tail)));
+    const rows = await getRecentBalls(req.params.id, tail);
+    res.json({ balls: rows.map(toBallEvent), count: rows.length, since: rows[0] ? Number(rows[0].seq) - 1 : 0 });
+    return;
+  }
   const balls = await getBalls(req.params.id, Math.floor(since), limit);
   res.json({ balls: balls.map(toBallEvent), count: balls.length, since: Math.floor(since) });
 });

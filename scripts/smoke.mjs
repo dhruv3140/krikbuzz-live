@@ -102,7 +102,8 @@ for (let i = 0; i < 20 && !(balls.body?.balls?.length > 0); i += 1) {
 check('balls since=0', balls.status === 200 && Array.isArray(balls.body?.balls) && balls.body.balls.length > 0);
 const seqs = balls.body.balls.map((b) => b.seq);
 check('balls sequenced ascending', seqs.every((s, i) => i === 0 || s > seqs[i - 1]), JSON.stringify(seqs.slice(-5)));
-const latest = seqs[seqs.length - 1] ?? 0;
+const newest = await json('/api/matches/demo/balls?tail=1');
+const latest = newest.body?.balls?.[0]?.seq ?? seqs[seqs.length - 1] ?? 0;
 
 const recent = await json(`/api/matches/demo/balls?since=${latest}`);
 // A ball may land between the two calls, so anything returned must simply be newer than `latest`.
