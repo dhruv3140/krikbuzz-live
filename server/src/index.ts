@@ -3,7 +3,8 @@ import { createApp } from './app.js';
 import { config } from './config.js';
 import { migrate, pool } from './db.js';
 import { ensureUser } from './auth.js';
-import { ensureDemoMatch } from './matchService.js';
+import { DEMO_MATCH_ID, ensureDemoMatch, getBalls, toBallEvent } from './matchService.js';
+import { warm } from './ballCache.js';
 import { attachRealtime } from './hub.js';
 import { startSimulator } from './sim.js';
 
@@ -23,6 +24,8 @@ async function waitForDatabase(attempts = 6): Promise<void> {
 async function main(): Promise<void> {
   await waitForDatabase();
   await ensureDemoMatch();
+  const recent = await getBalls(DEMO_MATCH_ID, 0, 400);
+  warm(DEMO_MATCH_ID, recent.map(toBallEvent));
   await ensureUser({ ...config.seedAdmin, role: 'admin' });
   await ensureUser({ ...config.seedFan, role: 'fan' });
 

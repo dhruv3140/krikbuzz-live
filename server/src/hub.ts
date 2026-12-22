@@ -1,6 +1,7 @@
 import type { Server } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 import { getBalls, getLeaderboard, getState, toBallEvent } from './matchService.js';
+import { replay as replayFromCache } from './ballCache.js';
 
 interface Client {
   ws: WebSocket;
@@ -99,9 +100,10 @@ export function attachRealtime(server: Server): WebSocketServer {
     // Replay everything the fan missed, in order, before any live ball reaches them.
     try {
       if (since !== null) {
-        const missed = await getBalls(matchId, since, 500);
-        for (const ball of missed) {
-          const event = toBallEvent(ball);
+        // The recent-ball ring answers instantly; Postgres only for anything older than it.
+        const cached = replayFromCache(matchId, since);
+        const missed = cached ?? (await getBalls(matchId, since, 200)).map(toBallEvent);
+        for (const event of missed) {
           send(client, JSON.stringify(event));
           client.lastSeq = event.seq;
         }
