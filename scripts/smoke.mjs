@@ -177,10 +177,17 @@ check('match state', state.status === 200 && typeof state.body?.match?.runs === 
 const matchState = state.body.match;
 
 async function predict(bucket) {
-  const now = await json('/api/matches/demo');
+  // Between innings the open over is briefly null; wait for the next one rather than failing.
+  let state = null;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const now = await json('/api/matches/demo');
+    state = now.body.match;
+    if (state.openOver !== null) break;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
   return json('/api/matches/demo/predictions', {
     method: 'POST',
-    body: JSON.stringify({ innings: now.body.match.innings, over: now.body.match.openOver, bucket }),
+    body: JSON.stringify({ innings: state.innings, over: state.openOver, bucket }),
     headers: { authorization: `Bearer ${fanToken}` },
   });
 }
